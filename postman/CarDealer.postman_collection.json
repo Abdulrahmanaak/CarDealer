@@ -1,0 +1,141 @@
+{
+    "info": {
+      "name": "CarDealer API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "version": "1.0.0"
+    },
+    "variable": [
+      { "key": "baseUrl", "value": "https://localhost:7042" },
+      { "key": "token", "value": "" }
+    ],
+    "item": [
+      {
+        "name": "Auth / Register (Customer)",
+        "request": {
+          "method": "POST",
+          "header": [ { "key": "Content-Type", "value": "application/json" } ],
+          "url": "{{baseUrl}}/auth/register",
+          "body": { "mode": "raw", "raw": "{\n  \"email\": \"user1@test.com\",\n  \"password\": \"Secret123\"\n}" }
+        }
+      },
+      {
+        "name": "Auth / Login (Admin) → sets {{token}}",
+        "request": {
+          "method": "POST",
+          "header": [ { "key": "Content-Type", "value": "application/json" } ],
+          "url": "{{baseUrl}}/auth/login",
+          "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@dealer.test\",\n  \"password\": \"Admin123\"\n}" }
+        },
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('token', json.token);",
+                "pm.test('Token captured', function () { pm.expect(pm.collectionVariables.get('token')).to.be.a('string'); });"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Auth / Login (Customer) → sets {{token}}",
+        "request": {
+          "method": "POST",
+          "header": [ { "key": "Content-Type", "value": "application/json" } ],
+          "url": "{{baseUrl}}/auth/login",
+          "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@dealer.test\",\n  \"password\": \"Customer123\"\n}" }
+        },
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('token', json.token);",
+                "pm.test('Token captured', function () { pm.expect(pm.collectionVariables.get('token')).to.be.a('string'); });"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Vehicles / Browse (public)",
+        "request": {
+          "method": "GET",
+          "url": "{{baseUrl}}/vehicles?make=Toyota&page=1&pageSize=5"
+        }
+      },
+      {
+        "name": "Vehicles / Details (public)",
+        "request": {
+          "method": "GET",
+          "url": "{{baseUrl}}/vehicles/1"
+        }
+      },
+      {
+        "name": "Vehicles / Create (Admin)",
+        "request": {
+          "method": "POST",
+          "header": [
+            { "key": "Authorization", "value": "Bearer {{token}}" },
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "url": "{{baseUrl}}/vehicles",
+          "body": { "mode": "raw", "raw": "{\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"year\": 2023,\n  \"price\": 95000,\n  \"status\": 0\n}" }
+        }
+      },
+      {
+        "name": "Vehicles / Update (Admin)",
+        "request": {
+          "method": "PUT",
+          "header": [
+            { "key": "Authorization", "value": "Bearer {{token}}" },
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "url": "{{baseUrl}}/vehicles/1",
+          "body": { "mode": "raw", "raw": "{\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"year\": 2024,\n  \"price\": 99000,\n  \"status\": 0\n}" }
+        }
+      },
+      {
+        "name": "Purchases / Create (Customer)",
+        "request": {
+          "method": "POST",
+          "header": [
+            { "key": "Authorization", "value": "Bearer {{token}}" },
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "url": "{{baseUrl}}/purchases",
+          "body": { "mode": "raw", "raw": "{\n  \"vehicleId\": 1\n}" }
+        }
+      },
+      {
+        "name": "Purchases / Mine (Customer)",
+        "request": {
+          "method": "GET",
+          "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+          "url": "{{baseUrl}}/purchases/mine"
+        }
+      },
+      {
+        "name": "Purchases / Complete (Admin)",
+        "request": {
+          "method": "POST",
+          "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+          "url": "{{baseUrl}}/purchases/1/complete"
+        }
+      },
+      {
+        "name": "Customers / List (Admin)",
+        "request": {
+          "method": "GET",
+          "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+          "url": "{{baseUrl}}/customers?page=1&pageSize=10"
+        }
+      }
+    ]
+  }
+  
